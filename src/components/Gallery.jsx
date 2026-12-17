@@ -1,19 +1,50 @@
 import { TrackCard } from './TrackCard.jsx'
 
-export function Gallery({ tracks }) {
-  if (!tracks.length) return null
-
+export function Gallery({
+  tracks,
+  playingTrackId,
+  editingTrackId,
+  onRequestPlay,
+  onStopPlay,
+  onEditTrack,
+  onLoadReels,
+  onDeleteTrack,
+}) {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <h2 className="text-sm font-semibold text-gray-900">Gallery</h2>
-        <span className="text-xs text-gray-400">{tracks.length} track{tracks.length !== 1 ? 's' : ''}</span>
+    <section className="library-section" aria-label="Recorded soundtrack takes">
+      <div className="library-header">
+        <h2 className="library-title">tape archive</h2>
+        <span className="library-count">
+          {String(tracks.length).padStart(2, '0')} {tracks.length === 1 ? 'TAKE' : 'TAKES'}
+        </span>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {tracks.map(t => (
-          <TrackCard key={t.id} track={t} />
-        ))}
-      </div>
-    </div>
+
+      {tracks.length === 0 ? (
+        <div className="empty-library">
+          <span className="empty-library-code">SLOT 00 // EMPTY</span>
+          <h3 className="empty-library-title">No takes recorded yet</h3>
+          <p className="empty-library-desc">
+            Spin the four reels above—hold any parameter you want to lock—and press{' '}
+            <strong>Score Scene</strong> to render a 48 kHz stereo track with Lyria 4.
+          </p>
+        </div>
+      ) : (
+        <div className="cue-list">
+          {tracks.map(track => (
+            <TrackCard
+              key={track.id}
+              track={track}
+              isPlaying={playingTrackId === track.id}
+              isEditing={editingTrackId === track.id}
+              onRequestPlay={onRequestPlay}
+              onStopPlay={onStopPlay}
+              onEditTrack={onEditTrack}
+              onLoadReels={onLoadReels}
+              onDelete={onDeleteTrack}
+            />
+          ))}
+        </div>
+      )}
+    </section>
   )
 }
